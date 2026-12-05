@@ -1,0 +1,680 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>الإعدادات - نظام الأرشفة</title>
+  <link rel="stylesheet" href="style.css">
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Tahoma, Arial, sans-serif;
+      background: #f8f9f7;
+    }
+
+    .dashboard-layout {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      width: 240px;
+      flex-shrink: 0;
+      background: #294a42;
+      color: white;
+      padding: 28px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .sidebar h2 {
+      text-align: center;
+      font-size: 23px;
+      margin-bottom: 35px;
+      color: white;
+    }
+
+    .sidebar a {
+      display: block;
+      padding: 15px;
+      color: white;
+      text-decoration: none;
+      border-radius: 10px;
+      font-size: 15px;
+    }
+
+    .sidebar a:hover,
+    .sidebar a.active {
+      background: #52736a;
+    }
+
+    .sidebar .logout {
+      margin-top: auto;
+    }
+
+    .dashboard-content {
+      flex: 1;
+      min-width: 0;
+      padding: 45px;
+    }
+
+    h1 {
+      color: #294a42;
+      margin-bottom: 10px;
+    }
+
+    .description {
+      color: #777;
+      margin-bottom: 30px;
+    }
+
+    .settings-card {
+      background: white;
+      border: 1px solid #e5e5e5;
+      border-radius: 16px;
+      padding: 30px;
+      margin-bottom: 25px;
+      max-width: 700px;
+      box-shadow: 0 5px 18px rgba(0,0,0,0.04);
+    }
+
+    .settings-card h2 {
+      color: #294a42;
+      font-size: 20px;
+      margin-top: 0;
+      margin-bottom: 25px;
+    }
+
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 15px;
+      padding: 15px 0;
+      border-bottom: 1px solid #eee;
+      font-size: 15px;
+    }
+
+    .info-row:last-child {
+      border-bottom: none;
+    }
+
+    .info-label {
+      color: #777;
+    }
+
+    .info-value {
+      color: #294a42;
+      font-weight: bold;
+      overflow-wrap: anywhere;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 10px;
+      color: #294a42;
+      font-size: 14px;
+      font-weight: bold;
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 14px;
+      border: 1px solid #ddd;
+      border-radius: 10px;
+      font-size: 15px;
+    }
+
+    .save-btn {
+      background: #294a42;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      padding: 14px 25px;
+      cursor: pointer;
+      font-size: 15px;
+    }
+
+    .save-btn:hover {
+      background: #52736a;
+    }
+
+    .save-btn:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+
+    .message {
+      margin-top: 15px;
+      font-size: 14px;
+      min-height: 20px;
+    }
+
+    .note {
+      color: #777;
+      font-size: 13px;
+      line-height: 1.8;
+    }
+
+    /* إبقاء الأقسام المخفية مخفية حتى مع تنسيقات البطاقات */
+    [hidden] {
+      display: none !important;
+    }
+
+    @media (max-width: 700px) {
+      .sidebar {
+        width: 145px;
+        padding: 20px 8px;
+      }
+
+      .sidebar h2 {
+        font-size: 17px;
+      }
+
+      .sidebar a {
+        font-size: 12px;
+        padding: 12px 8px;
+      }
+
+      .dashboard-content {
+        padding: 25px 15px;
+      }
+
+      .settings-card {
+        padding: 20px;
+      }
+
+      h1 {
+        font-size: 23px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="dashboard-layout">
+
+    <aside class="sidebar">
+      <h2>▱ الأرشيف</h2>
+
+      <a href="dashboard.html">⌂ الرئيسية</a>
+      <a href="add-file.html">▣ إضافة ملف</a>
+      <a href="files.html">▤ جميع الملفات</a>
+      <a href="settings.html" class="active">⚙ الإعدادات</a>
+
+      <a href="#" class="logout" id="logoutBtn">
+        ⇥ تسجيل الخروج
+      </a>
+    </aside>
+
+    <main class="dashboard-content">
+
+      <h1>الإعدادات ⚙️</h1>
+
+      <p class="description">
+        إدارة معلومات الحساب وإعدادات الأمان
+      </p>
+
+      <!-- معلومات الحساب -->
+      <section class="settings-card">
+
+        <h2>معلومات الحساب</h2>
+
+        <div class="info-row">
+          <span class="info-label">اسم المستخدم</span>
+          <span class="info-value" id="username">
+            جاري التحميل...
+          </span>
+        </div>
+
+
+        <div class="info-row">
+          <span class="info-label">نوع الحساب</span>
+          <span class="info-value" id="role">
+            جاري التحميل...
+          </span>
+        </div>
+
+      </section>
+
+      <!-- تغيير كلمة مرور المشرفة الرئيسية -->
+      <section
+        class="settings-card"
+        id="passwordSection"
+        hidden
+      >
+
+        <h2>تغيير كلمة المرور</h2>
+
+        <p class="note">
+          هذه العملية تغيّر كلمة مرور الحساب المسجّل دخوله حاليًا.
+        </p>
+
+        <form id="passwordForm">
+
+          <div class="form-group">
+            <label for="currentPassword">
+              كلمة المرور الحالية
+            </label>
+
+            <input
+              type="password"
+              id="currentPassword"
+              autocomplete="current-password"
+              required
+            >
+          </div>
+
+          <div class="form-group">
+            <label for="newPassword">
+              كلمة المرور الجديدة
+            </label>
+
+            <input
+              type="password"
+              id="newPassword"
+              minlength="8"
+              autocomplete="new-password"
+              required
+            >
+          </div>
+
+          <div class="form-group">
+            <label for="confirmPassword">
+              تأكيد كلمة المرور الجديدة
+            </label>
+
+            <input
+              type="password"
+              id="confirmPassword"
+              minlength="8"
+              autocomplete="new-password"
+              required
+            >
+          </div>
+
+          <button
+            type="submit"
+            class="save-btn"
+            id="savePasswordBtn"
+          >
+            حفظ كلمة المرور الجديدة
+          </button>
+
+          <p
+            class="message"
+            id="passwordMessage"
+            aria-live="polite"
+          ></p>
+
+        </form>
+      </section>
+
+      <!-- إدارة حساب الموظفين: للمشرفة الرئيسية فقط -->
+      <section
+        class="settings-card"
+        id="adminSection"
+        hidden
+      >
+
+        <h2>إدارة حساب الموظفين 👑</h2>
+
+        <p class="note">
+          يمكن للمشرفة الرئيسية تغيير كلمة مرور
+          حساب الموظفين المشترك من هنا.
+        </p>
+
+        <form id="employeePasswordForm">
+
+          <div class="form-group">
+            <label for="employeeNewPassword">
+              كلمة مرور الموظفين الجديدة
+            </label>
+
+            <input
+              type="password"
+              id="employeeNewPassword"
+              minlength="12"
+              maxlength="128"
+              autocomplete="new-password"
+              required
+            >
+          </div>
+
+          <div class="form-group">
+            <label for="employeeConfirmPassword">
+              تأكيد كلمة المرور الجديدة
+            </label>
+
+            <input
+              type="password"
+              id="employeeConfirmPassword"
+              minlength="12"
+              maxlength="128"
+              autocomplete="new-password"
+              required
+            >
+          </div>
+
+          <button
+            type="submit"
+            class="save-btn"
+            id="saveEmployeePasswordBtn"
+          >
+            حفظ كلمة مرور الموظفين
+          </button>
+
+          <p
+            class="message"
+            id="employeePasswordMessage"
+            aria-live="polite"
+          ></p>
+
+        </form>
+      </section>
+
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+  <script src="supabase-config.js"></script>
+
+  <script>
+    (async function () {
+
+      const client = window.supabaseClient;
+
+      if (!client) {
+        alert("تعذر الاتصال بنظام الأرشفة.");
+        window.location.replace("login.html");
+        return;
+      }
+
+      // التحقق من تسجيل الدخول
+      const { data: authData, error: authError } =
+        await client.auth.getUser();
+
+      if (authError || !authData.user) {
+        window.location.replace("login.html");
+        return;
+      }
+
+      const user = authData.user;
+
+      // جلب بيانات المستخدم وصلاحياته
+      const { data: profile, error: profileError } =
+        await client
+          .from("profiles")
+          .select("username, role")
+          .eq("id", user.id)
+          .single();
+
+      if (
+        profileError ||
+        !profile ||
+        !["admin", "employee"].includes(profile.role)
+      ) {
+        alert("ليس لديك صلاحية الوصول إلى الإعدادات.");
+        window.location.replace("login.html");
+        return;
+      }
+
+      // عرض معلومات الحساب
+      document.getElementById("username").textContent =
+        profile.username;
+
+
+      document.getElementById("role").textContent =
+        profile.role === "admin"
+          ? "المشرفة الرئيسية"
+          : "الموظفون";
+
+      // تحديد الأقسام التي تظهر حسب نوع الحساب
+      const isAdmin = profile.role === "admin";
+
+      document.getElementById("adminSection").hidden =
+        !isAdmin;
+
+      document.getElementById("passwordSection").hidden =
+        !isAdmin;
+
+      // تسجيل الخروج
+      document.getElementById("logoutBtn")
+        .addEventListener("click", async function (event) {
+
+          event.preventDefault();
+
+          const { error } = await client.auth.signOut();
+
+          if (error) {
+            alert("تعذر تسجيل الخروج.");
+            return;
+          }
+
+          window.location.replace("login.html");
+        });
+
+      // تغيير كلمة مرور حساب المشرفة الرئيسية
+      const passwordForm =
+        document.getElementById("passwordForm");
+
+      const passwordMessage =
+        document.getElementById("passwordMessage");
+
+      const savePasswordBtn =
+        document.getElementById("savePasswordBtn");
+
+      if (isAdmin) {
+
+        passwordForm.addEventListener(
+          "submit",
+          async function (event) {
+
+            event.preventDefault();
+
+            const currentPassword =
+              document.getElementById("currentPassword").value;
+
+            const newPassword =
+              document.getElementById("newPassword").value;
+
+            const confirmPassword =
+              document.getElementById("confirmPassword").value;
+
+            passwordMessage.textContent = "";
+            passwordMessage.style.color = "#b84b4b";
+
+            if (newPassword.length < 8) {
+              passwordMessage.textContent =
+                "كلمة المرور الجديدة يجب أن تكون 8 أحرف على الأقل.";
+              return;
+            }
+
+            if (newPassword !== confirmPassword) {
+              passwordMessage.textContent =
+                "كلمتا المرور الجديدتان غير متطابقتين.";
+              return;
+            }
+
+            if (currentPassword === newPassword) {
+              passwordMessage.textContent =
+                "اختاري كلمة مرور مختلفة عن الحالية.";
+              return;
+            }
+
+            savePasswordBtn.disabled = true;
+
+            passwordMessage.textContent =
+              "جاري التحقق من كلمة المرور...";
+
+            try {
+
+              // التحقق من كلمة المرور الحالية
+              const { error: verifyError } =
+                await client.auth.signInWithPassword({
+                  email: user.email,
+                  password: currentPassword
+                });
+
+              if (verifyError) {
+                throw new Error(
+                  "كلمة المرور الحالية غير صحيحة."
+                );
+              }
+
+              // تحديث كلمة مرور الحساب الحالي
+              const { error: updateError } =
+                await client.auth.updateUser({
+                  password: newPassword
+                });
+
+              if (updateError) {
+                throw updateError;
+              }
+
+              passwordMessage.style.color = "#294a42";
+
+              passwordMessage.textContent =
+                "تم تغيير كلمة المرور بنجاح.";
+
+              passwordForm.reset();
+
+            } catch (error) {
+
+              passwordMessage.style.color = "#b84b4b";
+
+              passwordMessage.textContent =
+                "تعذر تغيير كلمة المرور: " +
+                error.message;
+
+            } finally {
+
+              savePasswordBtn.disabled = false;
+            }
+          }
+        );
+
+        // تغيير كلمة مرور الموظفين عبر Edge Function
+        const employeeForm =
+          document.getElementById("employeePasswordForm");
+
+        const employeeMessage =
+          document.getElementById("employeePasswordMessage");
+
+        const employeeButton =
+          document.getElementById("saveEmployeePasswordBtn");
+
+        employeeForm.addEventListener(
+          "submit",
+          async function (event) {
+
+            event.preventDefault();
+
+            const newPassword =
+              document.getElementById("employeeNewPassword").value;
+
+            const confirmPassword =
+              document.getElementById("employeeConfirmPassword").value;
+
+            employeeMessage.style.color = "#b84b4b";
+            employeeMessage.textContent = "";
+
+            if (
+              newPassword.length < 12 ||
+              newPassword.length > 128
+            ) {
+              employeeMessage.textContent =
+                "كلمة المرور يجب أن تكون بين 12 و128 حرفًا.";
+              return;
+            }
+
+            if (newPassword !== confirmPassword) {
+              employeeMessage.textContent =
+                "كلمتا المرور غير متطابقتين.";
+              return;
+            }
+
+            employeeButton.disabled = true;
+
+            employeeMessage.textContent =
+              "جاري تغيير كلمة مرور الموظفين...";
+
+            try {
+
+              const { data, error } =
+                await client.functions.invoke(
+                  "admin-change-employee-password",
+                  {
+                    body: {
+                      newPassword: newPassword
+                    }
+                  }
+                );
+
+              if (error) {
+
+                let message =
+                  error.message || "تعذر الاتصال بالخادم.";
+
+                if (
+                  error.context &&
+                  typeof error.context.json === "function"
+                ) {
+                  const details =
+                    await error.context.json()
+                      .catch(() => null);
+
+                  if (details?.error) {
+                    message = details.error;
+                  }
+                }
+
+                throw new Error(message);
+              }
+
+              if (!data?.success) {
+                throw new Error(
+                  data?.error ||
+                  "لم يتم تأكيد تغيير كلمة المرور."
+                );
+              }
+
+              employeeMessage.style.color = "#294a42";
+
+              employeeMessage.textContent =
+                data.message ||
+                "تم تغيير كلمة مرور الموظفين بنجاح.";
+
+              employeeForm.reset();
+
+            } catch (error) {
+
+              employeeMessage.style.color = "#b84b4b";
+
+              employeeMessage.textContent =
+                "تعذر تغيير كلمة المرور: " +
+                error.message;
+
+            } finally {
+
+              employeeButton.disabled = false;
+            }
+          }
+        );
+      }
+
+    })();
+  </script>
+
+</body>
+</html>

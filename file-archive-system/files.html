@@ -1,0 +1,1047 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>جميع الملفات - نظام الأرشفة</title>
+  <link rel="stylesheet" href="style.css">
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Tahoma, Arial, sans-serif;
+      background: #f8f9f7;
+    }
+
+    .dashboard-layout {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      width: 240px;
+      flex-shrink: 0;
+      background: #294a42;
+      color: white;
+      padding: 28px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .sidebar h2 {
+      text-align: center;
+      font-size: 23px;
+      margin-bottom: 35px;
+      color: white;
+    }
+
+    .sidebar a {
+      display: block;
+      padding: 15px;
+      color: white;
+      text-decoration: none;
+      border-radius: 10px;
+      font-size: 15px;
+    }
+
+    .sidebar a:hover,
+    .sidebar a.active {
+      background: #52736a;
+    }
+
+    .sidebar .logout {
+      margin-top: auto;
+    }
+
+    .dashboard-content {
+      flex: 1;
+      min-width: 0;
+      padding: 45px;
+    }
+
+    h1 {
+      color: #294a42;
+      margin-bottom: 10px;
+    }
+
+    .description {
+      color: #777;
+      margin-bottom: 30px;
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 15px;
+      margin-bottom: 25px;
+    }
+
+    .filters input,
+    .filters select {
+      padding: 14px;
+      border: 1px solid #ddd;
+      border-radius: 10px;
+      font-size: 14px;
+      background: white;
+    }
+
+    .filters input {
+      flex: 2;
+      min-width: 200px;
+    }
+
+    .filters select {
+      flex: 1;
+      min-width: 140px;
+    }
+
+    .table-container {
+      background: white;
+      border: 1px solid #e5e5e5;
+      border-radius: 15px;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      min-width: 650px;
+      border-collapse: collapse;
+      text-align: right;
+    }
+
+    th, td {
+      padding: 17px;
+      border-bottom: 1px solid #eee;
+      font-size: 14px;
+    }
+
+    th {
+      background: #edf3ef;
+      color: #294a42;
+    }
+
+    td { color: #444; }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .action-btn {
+      border: none;
+      border-radius: 7px;
+      padding: 9px 12px;
+      cursor: pointer;
+      font-size: 12px;
+      color: white;
+      background: #52736a;
+    }
+
+    .action-btn:hover { opacity: .85; }
+    .action-btn:disabled { opacity: .5; cursor: wait; }
+
+    .edit-btn { background: #a47d39; }
+    .delete-btn { background: #b84b4b; }
+
+    .message {
+      padding: 25px;
+      text-align: center;
+      color: #777;
+    }
+
+    /* نافذة تعديل الملفات */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, .5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 1000;
+    }
+
+    .modal-backdrop[hidden] {
+      display: none;
+    }
+
+    .modal {
+      background: white;
+      width: min(100%, 520px);
+      max-height: 90vh;
+      overflow-y: auto;
+      border-radius: 16px;
+      padding: 28px;
+      box-shadow: 0 12px 40px rgba(0,0,0,.15);
+    }
+
+    .modal h2 {
+      margin-top: 0;
+      color: #294a42;
+    }
+
+    .edit-form {
+      display: grid;
+      gap: 12px;
+    }
+
+    .edit-form label {
+      font-size: 14px;
+      font-weight: bold;
+      color: #294a42;
+    }
+
+    .edit-form input {
+      width: 100%;
+      padding: 13px;
+      border: 1px solid #ddd;
+      border-radius: 9px;
+      font-size: 14px;
+    }
+
+    .help-text {
+      font-size: 12px;
+      color: #777;
+      margin: 0;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .modal-btn {
+      border: none;
+      border-radius: 9px;
+      padding: 12px 18px;
+      background: #294a42;
+      color: white;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .modal-btn.secondary {
+      background: #e8e8e8;
+      color: #333;
+    }
+
+    .modal-btn:disabled {
+      opacity: .5;
+      cursor: wait;
+    }
+
+    .form-status {
+      font-size: 13px;
+      color: #a03b3b;
+      min-height: 18px;
+    }
+
+    @media (max-width: 700px) {
+      .sidebar {
+        width: 145px;
+        padding: 20px 8px;
+      }
+
+      .sidebar h2 { font-size: 17px; }
+
+      .sidebar a {
+        font-size: 12px;
+        padding: 12px 8px;
+      }
+
+      .dashboard-content {
+        padding: 25px 15px;
+      }
+
+      h1 { font-size: 23px; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="dashboard-layout">
+
+    <aside class="sidebar">
+      <h2>▱ الأرشيف</h2>
+
+      <a href="dashboard.html">⌂ الرئيسية</a>
+      <a href="add-file.html">▣ إضافة ملف</a>
+      <a href="files.html" class="active">▤ جميع الملفات</a>
+      <a href="settings.html">⚙ الإعدادات</a>
+
+      <a href="#" class="logout" id="logoutBtn">
+        ⇥ تسجيل الخروج
+      </a>
+    </aside>
+
+    <main class="dashboard-content">
+
+      <h1>جميع الملفات 📁</h1>
+
+      <p class="description">
+        استعراض الملفات المؤرشفة والبحث عنها وتحميلها
+      </p>
+
+      <div class="filters">
+        <input
+          type="search"
+          id="searchInput"
+          placeholder="ابحث عن اسم الملف..."
+        >
+
+        <select id="yearFilter">
+          <option value="">جميع السنوات</option>
+        </select>
+
+        <select id="typeFilter">
+          <option value="">جميع الأنواع</option>
+        </select>
+      </div>
+
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>اسم الملف</th>
+              <th>السنة</th>
+              <th>النوع</th>
+              <th>تاريخ الإضافة</th>
+              <th>الإجراءات</th>
+            </tr>
+          </thead>
+
+          <tbody id="filesTable">
+            <tr>
+              <td colspan="5" class="message">
+                جاري تحميل الملفات...
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- نافذة تعديل الملف -->
+  <div class="modal-backdrop" id="editModal" hidden>
+
+    <div
+      class="modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="editTitle"
+    >
+
+      <h2 id="editTitle">✏️ تعديل الملف</h2>
+
+      <form id="editForm" class="edit-form">
+
+        <label for="editName">اسم الملف</label>
+        <input
+          type="text"
+          id="editName"
+          maxlength="255"
+          required
+        >
+
+        <label for="editYear">السنة</label>
+        <input
+          type="number"
+          id="editYear"
+          min="1900"
+          max="2100"
+          required
+        >
+
+        <label for="editAttachment">
+          استبدال الملف الأصلي (اختياري)
+        </label>
+
+        <input
+          type="file"
+          id="editAttachment"
+          accept=".pdf,.doc,.docx,.xls,.xlsx"
+        >
+
+        <p class="help-text">
+          إذا ما اخترتِ ملفًا جديدًا، سيبقى الملف الأصلي كما هو.
+        </p>
+
+        <p id="editStatus" class="form-status" aria-live="polite"></p>
+
+        <div class="modal-actions">
+          <button
+            type="submit"
+            class="modal-btn"
+            id="saveEditBtn"
+          >
+            حفظ التعديلات
+          </button>
+
+          <button
+            type="button"
+            class="modal-btn secondary"
+            id="cancelEditBtn"
+          >
+            إلغاء
+          </button>
+        </div>
+
+      </form>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+  <script src="supabase-config.js"></script>
+
+  <script>
+    (async function () {
+
+      const client = window.supabaseClient;
+
+      const table = document.getElementById("filesTable");
+      const searchInput = document.getElementById("searchInput");
+      const yearFilter = document.getElementById("yearFilter");
+      const typeFilter = document.getElementById("typeFilter");
+
+      const modal = document.getElementById("editModal");
+      const editForm = document.getElementById("editForm");
+      const editName = document.getElementById("editName");
+      const editYear = document.getElementById("editYear");
+      const editAttachment = document.getElementById("editAttachment");
+      const editStatus = document.getElementById("editStatus");
+      const saveEditBtn = document.getElementById("saveEditBtn");
+      const cancelEditBtn = document.getElementById("cancelEditBtn");
+
+      let allFiles = [];
+      let isAdmin = false;
+      let currentUser = null;
+      let editingFile = null;
+      let busy = false;
+
+      function showMessage(message) {
+        table.replaceChildren();
+
+        const row = document.createElement("tr");
+        const cell = document.createElement("td");
+
+        cell.colSpan = 5;
+        cell.className = "message";
+        cell.textContent = message;
+
+        row.appendChild(cell);
+        table.appendChild(row);
+      }
+
+      if (!client) {
+        alert("تعذر الاتصال بنظام الأرشفة.");
+        window.location.replace("login.html");
+        return;
+      }
+
+      const { data: authData, error: authError } =
+        await client.auth.getUser();
+
+      if (authError || !authData.user) {
+        window.location.replace("login.html");
+        return;
+      }
+
+      currentUser = authData.user;
+
+      const { data: profile, error: profileError } =
+        await client
+          .from("profiles")
+          .select("role")
+          .eq("id", currentUser.id)
+          .single();
+
+      if (
+        profileError ||
+        !profile ||
+        !["admin", "employee"].includes(profile.role)
+      ) {
+        alert("ليس لديك صلاحية الوصول إلى الأرشيف.");
+        window.location.replace("login.html");
+        return;
+      }
+
+      isAdmin = profile.role === "admin";
+
+      document.getElementById("logoutBtn")
+        .addEventListener("click", async function (event) {
+          event.preventDefault();
+
+          const { error } = await client.auth.signOut();
+
+          if (error) {
+            alert("تعذر تسجيل الخروج.");
+            return;
+          }
+
+          window.location.replace("login.html");
+        });
+
+      const params = new URLSearchParams(window.location.search);
+      searchInput.value = params.get("q") || "";
+
+      function createButton(label, className, handler) {
+        const button = document.createElement("button");
+
+        button.type = "button";
+        button.className = "action-btn " + className;
+        button.textContent = label;
+
+        button.addEventListener("click", handler);
+
+        return button;
+      }
+
+      async function getSignedUrl(filePath) {
+        const { data, error } = await client.storage
+          .from("archive-files")
+          .createSignedUrl(filePath, 60);
+
+        if (error || !data?.signedUrl) {
+          throw new Error(
+            error?.message || "تعذر فتح الملف"
+          );
+        }
+
+        return data.signedUrl;
+      }
+
+      // فتح نافذة التعديل
+      function openEdit(file) {
+        if (!isAdmin || busy) return;
+
+        editingFile = file;
+
+        editName.value = file.file_name;
+        editYear.value = file.file_year;
+        editAttachment.value = "";
+        editStatus.textContent = "";
+
+        modal.hidden = false;
+        editName.focus();
+      }
+
+      function closeEdit() {
+        if (busy) return;
+
+        modal.hidden = true;
+        editingFile = null;
+      }
+
+      cancelEditBtn.addEventListener("click", closeEdit);
+
+      modal.addEventListener("click", function (event) {
+        if (event.target === modal) {
+          closeEdit();
+        }
+      });
+
+      document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape" && !modal.hidden) {
+          closeEdit();
+        }
+      });
+
+      // حفظ تعديل الملف
+      editForm.addEventListener("submit", async function (event) {
+        event.preventDefault();
+
+        if (!isAdmin || !editingFile || busy) return;
+
+        const file = editingFile;
+        const name = editName.value.trim();
+        const year = Number(editYear.value);
+        const replacement = editAttachment.files[0] || null;
+
+        if (
+          !name ||
+          name.length > 255 ||
+          !Number.isInteger(year) ||
+          year < 1900 ||
+          year > 2100
+        ) {
+          editStatus.textContent =
+            "تأكدي من اسم الملف والسنة.";
+          return;
+        }
+
+        let extension = file.file_type.toLowerCase();
+
+        if (replacement) {
+          extension = replacement.name
+            .split(".")
+            .pop()
+            .toLowerCase();
+
+          if (
+            !["pdf", "doc", "docx", "xls", "xlsx"]
+              .includes(extension)
+          ) {
+            editStatus.textContent =
+              "اختاري ملف PDF أو Word أو Excel.";
+            return;
+          }
+
+          const confirmed = confirm(
+            "هل تريدين استبدال الملف الأصلي بنسخة جديدة؟"
+          );
+
+          if (!confirmed) return;
+        }
+
+        busy = true;
+        saveEditBtn.disabled = true;
+        cancelEditBtn.disabled = true;
+        editStatus.textContent = "جاري حفظ التعديلات...";
+
+        let newPath = null;
+        let databaseUpdated = false;
+
+        try {
+
+          // رفع النسخة الجديدة أولًا
+          if (replacement) {
+            newPath =
+              currentUser.id +
+              "/" +
+              crypto.randomUUID() +
+              "." +
+              extension;
+
+            const { error: uploadError } =
+              await client.storage
+                .from("archive-files")
+                .upload(newPath, replacement, {
+                  contentType:
+                    replacement.type ||
+                    "application/octet-stream",
+                  upsert: false
+                });
+
+            if (uploadError) {
+              throw uploadError;
+            }
+          }
+
+          // تحديث بيانات الملف
+          const changes = {
+            file_name: name,
+            file_year: year
+          };
+
+          if (replacement) {
+            changes.file_path = newPath;
+            changes.file_type = extension.toUpperCase();
+          }
+
+          const { data: updated, error: updateError } =
+            await client
+              .from("files")
+              .update(changes)
+              .eq("id", file.id)
+              .select("id")
+              .single();
+
+          if (updateError || !updated) {
+            throw (
+              updateError ||
+              new Error("لم يتم تحديث السجل.")
+            );
+          }
+
+          databaseUpdated = true;
+
+          let warning = "";
+
+          // حذف النسخة القديمة بعد نجاح تحديث السجل
+          if (replacement) {
+            const { error: cleanupError } =
+              await client.storage
+                .from("archive-files")
+                .remove([file.file_path]);
+
+            if (cleanupError) {
+              console.error(cleanupError);
+
+              warning =
+                "\nتنبيه: تعذر حذف النسخة القديمة من التخزين.";
+            }
+          }
+
+          modal.hidden = true;
+          editingFile = null;
+
+          await loadFiles();
+
+          alert(
+            "تم حفظ التعديلات بنجاح." + warning
+          );
+
+        } catch (error) {
+          console.error(error);
+
+          let warning = "";
+
+          // تنظيف الملف الجديد عند فشل تحديث البيانات
+          if (newPath && !databaseUpdated) {
+            const { error: cleanupError } =
+              await client.storage
+                .from("archive-files")
+                .remove([newPath]);
+
+            if (cleanupError) {
+              console.error(cleanupError);
+
+              warning =
+                " قد تبقى نسخة جديدة غير مرتبطة بسجل في التخزين.";
+            }
+          }
+
+          editStatus.textContent =
+            "تعذر حفظ التعديلات: " +
+            error.message +
+            warning;
+
+        } finally {
+          busy = false;
+          saveEditBtn.disabled = false;
+          cancelEditBtn.disabled = false;
+        }
+      });
+
+      // حذف الملف
+      async function deleteFile(file) {
+        if (!isAdmin || busy) return;
+
+        const confirmed = confirm(
+          "هل تريدين حذف الملف «" +
+          file.file_name +
+          "» نهائيًا؟"
+        );
+
+        if (!confirmed) return;
+
+        busy = true;
+
+        try {
+          // حذف سجل قاعدة البيانات
+          const { data, error } =
+            await client
+              .from("files")
+              .delete()
+              .eq("id", file.id)
+              .select("id")
+              .single();
+
+          if (error || !data) {
+            throw (
+              error ||
+              new Error("لم يتم حذف السجل.")
+            );
+          }
+
+          // حذف الملف الأصلي من التخزين
+          const { error: storageError } =
+            await client.storage
+              .from("archive-files")
+              .remove([file.file_path]);
+
+          await loadFiles();
+
+          if (storageError) {
+            console.error(storageError);
+
+            alert(
+              "حُذف السجل، لكن تعذر حذف الملف الأصلي من Storage. يلزم تنظيفه يدويًا."
+            );
+          } else {
+            alert("تم حذف الملف بنجاح.");
+          }
+
+        } catch (error) {
+          console.error(error);
+
+          alert(
+            "تعذر حذف الملف: " + error.message
+          );
+
+        } finally {
+          busy = false;
+        }
+      }
+
+      // عرض الملفات
+      function renderFiles() {
+        const query = searchInput.value
+          .trim()
+          .toLowerCase();
+
+        const selectedYear = yearFilter.value;
+        const selectedType = typeFilter.value;
+
+        const filteredFiles = allFiles.filter(file => {
+          const matchesName = file.file_name
+            .toLowerCase()
+            .includes(query);
+
+          const matchesYear =
+            !selectedYear ||
+            String(file.file_year) === selectedYear;
+
+          const matchesType =
+            !selectedType ||
+            file.file_type.toUpperCase() === selectedType;
+
+          return (
+            matchesName &&
+            matchesYear &&
+            matchesType
+          );
+        });
+
+        if (filteredFiles.length === 0) {
+          showMessage("لا توجد ملفات مطابقة للبحث.");
+          return;
+        }
+
+        table.replaceChildren();
+
+        filteredFiles.forEach(file => {
+          const row = document.createElement("tr");
+
+          const nameCell = document.createElement("td");
+          nameCell.textContent = file.file_name;
+
+          const yearCell = document.createElement("td");
+          yearCell.textContent = file.file_year;
+
+          const typeCell = document.createElement("td");
+          typeCell.textContent = file.file_type;
+
+          const dateCell = document.createElement("td");
+          dateCell.textContent = file.created_at
+            ? new Date(file.created_at)
+                .toLocaleDateString("ar-SA")
+            : "-";
+
+          const actionsCell = document.createElement("td");
+          const actions = document.createElement("div");
+
+          actions.className = "actions";
+
+          // زر فتح الملف
+          const viewButton = createButton(
+            "فتح",
+            "",
+            async function () {
+              try {
+                const url =
+                  await getSignedUrl(file.file_path);
+
+                window.open(
+                  url,
+                  "_blank",
+                  "noopener,noreferrer"
+                );
+
+              } catch (error) {
+                alert(
+                  "تعذر فتح الملف: " + error.message
+                );
+              }
+            }
+          );
+
+          // زر تحميل الملف
+          const downloadButton = createButton(
+            "تحميل",
+            "",
+            async function () {
+              try {
+                const { data, error } =
+                  await client.storage
+                    .from("archive-files")
+                    .download(file.file_path);
+
+                if (error) throw error;
+
+                const blobUrl =
+                  URL.createObjectURL(data);
+
+                const link =
+                  document.createElement("a");
+
+                link.href = blobUrl;
+
+                link.download =
+                  file.file_name +
+                  "." +
+                  file.file_type.toLowerCase();
+
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+
+                setTimeout(function () {
+                  URL.revokeObjectURL(blobUrl);
+                }, 1000);
+
+              } catch (error) {
+                alert(
+                  "تعذر تحميل الملف: " +
+                  error.message
+                );
+              }
+            }
+          );
+
+          actions.appendChild(viewButton);
+          actions.appendChild(downloadButton);
+
+          // أزرار المشرفة الرئيسية فقط
+          if (isAdmin) {
+
+            const editButton = createButton(
+              "تعديل",
+              "edit-btn",
+              function () {
+                openEdit(file);
+              }
+            );
+
+            const deleteButton = createButton(
+              "حذف",
+              "delete-btn",
+              function () {
+                deleteFile(file);
+              }
+            );
+
+            actions.appendChild(editButton);
+            actions.appendChild(deleteButton);
+          }
+
+          actionsCell.appendChild(actions);
+
+          row.appendChild(nameCell);
+          row.appendChild(yearCell);
+          row.appendChild(typeCell);
+          row.appendChild(dateCell);
+          row.appendChild(actionsCell);
+
+          table.appendChild(row);
+        });
+      }
+
+      // تعبئة خيارات السنوات والأنواع
+      function fillFilters() {
+        const previousYear = yearFilter.value;
+        const previousType = typeFilter.value;
+
+        yearFilter.replaceChildren(
+          new Option("جميع السنوات", "")
+        );
+
+        typeFilter.replaceChildren(
+          new Option("جميع الأنواع", "")
+        );
+
+        const years = [...new Set(
+          allFiles.map(file => String(file.file_year))
+        )].sort((a, b) => Number(b) - Number(a));
+
+        const types = [...new Set(
+          allFiles.map(file =>
+            file.file_type.toUpperCase()
+          )
+        )].sort();
+
+        years.forEach(year => {
+          const option = document.createElement("option");
+          option.value = year;
+          option.textContent = year;
+          yearFilter.appendChild(option);
+        });
+
+        types.forEach(type => {
+          const option = document.createElement("option");
+          option.value = type;
+          option.textContent = type;
+          typeFilter.appendChild(option);
+        });
+
+        if (
+          [...yearFilter.options].some(
+            option => option.value === previousYear
+          )
+        ) {
+          yearFilter.value = previousYear;
+        }
+
+        if (
+          [...typeFilter.options].some(
+            option => option.value === previousType
+          )
+        ) {
+          typeFilter.value = previousType;
+        }
+      }
+
+      // جلب الملفات من Supabase
+      async function loadFiles() {
+        const { data, error } = await client
+          .from("files")
+          .select(
+            "id, file_name, file_year, file_type, file_path, created_at"
+          )
+          .order("created_at", {
+            ascending: false
+          });
+
+        if (error) {
+          console.error(error);
+          showMessage("حدث خطأ أثناء تحميل الملفات.");
+          return;
+        }
+
+        allFiles = data || [];
+
+        fillFilters();
+        renderFiles();
+      }
+
+      searchInput.addEventListener(
+        "input",
+        renderFiles
+      );
+
+      yearFilter.addEventListener(
+        "change",
+        renderFiles
+      );
+
+      typeFilter.addEventListener(
+        "change",
+        renderFiles
+      );
+
+      await loadFiles();
+
+    })();
+  </script>
+
+</body>
+</html>

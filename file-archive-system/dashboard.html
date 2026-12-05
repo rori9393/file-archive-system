@@ -1,0 +1,229 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>الرئيسية - نظام الأرشفة</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .dashboard-layout {
+      display: flex;
+      min-height: 100vh;
+      background: #f8f9f7;
+      font-family: Tahoma, Arial, sans-serif;
+    }
+
+    .sidebar {
+      width: 240px;
+      background: #294a42;
+      color: white;
+      padding: 28px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .sidebar h2 {
+      text-align: center;
+      font-size: 23px;
+      margin-bottom: 35px;
+      color: white;
+    }
+
+    .sidebar a {
+      display: block;
+      padding: 15px;
+      color: white;
+      text-decoration: none;
+      border-radius: 10px;
+      font-size: 15px;
+    }
+
+    .sidebar a:hover,
+    .sidebar a.active {
+      background: #52736a;
+    }
+
+    .sidebar .logout {
+      margin-top: auto;
+    }
+
+    .dashboard-content {
+      flex: 1;
+      padding: 50px;
+    }
+
+    .welcome {
+      margin-bottom: 35px;
+    }
+
+    .welcome h1 {
+      color: #294a42;
+      font-size: 30px;
+    }
+
+    .welcome p {
+      color: #777;
+      margin-top: 10px;
+    }
+
+    .search-box {
+      max-width: 650px;
+      margin-bottom: 35px;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 17px;
+      border: 1px solid #ddd;
+      border-radius: 12px;
+      font-size: 15px;
+      box-sizing: border-box;
+    }
+
+    .dashboard-cards {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 25px;
+    }
+
+    .dashboard-card {
+      background: white;
+      border: 1px solid #e5e5e5;
+      border-radius: 16px;
+      padding: 35px 25px;
+      width: 220px;
+      text-align: center;
+      text-decoration: none;
+      color: #294a42;
+      box-shadow: 0 5px 18px rgba(0,0,0,0.04);
+      transition: 0.2s;
+    }
+
+    .dashboard-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.09);
+    }
+
+    .dashboard-card .card-icon {
+      font-size: 45px;
+      margin-bottom: 15px;
+    }
+
+    .dashboard-card h3 {
+      margin: 10px 0;
+      font-size: 19px;
+    }
+
+    .dashboard-card p {
+      color: #777;
+      font-size: 13px;
+    }
+
+    @media (max-width: 700px) {
+      .sidebar { width: 145px; padding: 20px 8px; }
+      .sidebar h2 { font-size: 17px; }
+      .sidebar a { font-size: 12px; padding: 12px 8px; }
+      .dashboard-content { padding: 25px 15px; }
+      .welcome h1 { font-size: 23px; }
+      .dashboard-card { width: 100%; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="dashboard-layout">
+
+    <aside class="sidebar">
+      <h2>▱ الأرشيف</h2>
+
+      <a href="dashboard.html" class="active">⌂ الرئيسية</a>
+      <a href="add-file.html">▣ إضافة ملف</a>
+      <a href="files.html">▤ جميع الملفات</a>
+      <a href="settings.html">⚙ الإعدادات</a>
+
+      <a href="#" class="logout" id="logoutBtn">
+        ⇥ تسجيل الخروج
+      </a>
+    </aside>
+
+    <main class="dashboard-content">
+
+      <section class="welcome">
+        <h1>مرحبًا بك 👋</h1>
+        <p>في نظام أرشفة الملفات</p>
+      </section>
+
+      <div class="search-box">
+        <input
+          type="search"
+          id="archiveSearch"
+          placeholder="ابحث عن ملف..."
+        >
+      </div>
+
+      <div class="dashboard-cards">
+
+        <a href="add-file.html" class="dashboard-card">
+          <div class="card-icon">📁</div>
+          <h3>إضافة ملف جديد</h3>
+          <p>رفع ملفات إلى الأرشيف</p>
+        </a>
+
+        <a href="files.html" class="dashboard-card">
+          <div class="card-icon">🗂️</div>
+          <h3>جميع الملفات</h3>
+          <p>استعراض الملفات حسب السنة</p>
+        </a>
+
+      </div>
+
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+  <script src="supabase-config.js"></script>
+
+  <script>
+    (async function () {
+      const client = window.supabaseClient;
+
+      if (!client) {
+        alert("تعذر الاتصال بنظام الأرشفة.");
+        window.location.replace("login.html");
+        return;
+      }
+
+      const { data, error } = await client.auth.getUser();
+
+      if (error || !data.user) {
+        window.location.replace("login.html");
+        return;
+      }
+
+      document.getElementById("logoutBtn")
+        .addEventListener("click", async function (event) {
+          event.preventDefault();
+          const { error } = await client.auth.signOut();
+
+          if (error) {
+            alert("تعذر تسجيل الخروج، حاولي مرة أخرى.");
+            return;
+          }
+
+          window.location.replace("login.html");
+        });
+
+      document.getElementById("archiveSearch")
+        .addEventListener("keydown", function (event) {
+          if (event.key === "Enter") {
+            const query = event.target.value.trim();
+            window.location.href =
+              "files.html?q=" + encodeURIComponent(query);
+          }
+        });
+    })();
+  </script>
+</body>
+</html>

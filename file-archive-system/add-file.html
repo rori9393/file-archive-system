@@ -1,0 +1,414 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>إضافة ملف - نظام الأرشفة</title>
+  <link rel="stylesheet" href="style.css">
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Tahoma, Arial, sans-serif;
+      background: #f8f9f7;
+    }
+
+    .archive-layout {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      width: 240px;
+      background: #294a42;
+      color: white;
+      padding: 28px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .sidebar h2 {
+      text-align: center;
+      font-size: 23px;
+      margin-bottom: 35px;
+      color: white;
+    }
+
+    .sidebar a {
+      display: block;
+      padding: 15px;
+      color: white;
+      text-decoration: none;
+      border-radius: 10px;
+      font-size: 15px;
+    }
+
+    .sidebar a:hover,
+    .sidebar a.active {
+      background: #52736a;
+    }
+
+    .sidebar .logout {
+      margin-top: auto;
+    }
+
+    .main-content {
+      flex: 1;
+      padding: 45px;
+    }
+
+    .page-title {
+      color: #294a42;
+      font-size: 26px;
+      margin-bottom: 30px;
+    }
+
+    .form-card {
+      background: white;
+      border: 1px solid #e5e5e5;
+      border-radius: 16px;
+      padding: 35px;
+      max-width: 650px;
+      box-shadow: 0 5px 18px rgba(0,0,0,0.04);
+    }
+
+    .form-group {
+      margin-bottom: 25px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 10px;
+      color: #333;
+      font-weight: bold;
+      font-size: 15px;
+    }
+
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      padding: 15px;
+      border: 1px solid #ddd;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 14px;
+      background: white;
+    }
+
+    .upload-area {
+      border: 2px dashed #c9d5d0;
+      border-radius: 12px;
+      padding: 30px;
+      text-align: center;
+      background: #fafcfb;
+    }
+
+    .upload-area input {
+      border: none;
+      padding: 10px;
+      max-width: 100%;
+    }
+
+    .upload-area p {
+      color: #777;
+      font-size: 13px;
+    }
+
+    .save-btn {
+      width: 100%;
+      background: #294a42;
+      color: white;
+      padding: 16px;
+      border: none;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .save-btn:hover {
+      background: #52736a;
+    }
+
+    .save-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .message {
+      margin-top: 18px;
+      font-size: 14px;
+      text-align: center;
+    }
+
+    @media (max-width: 700px) {
+      .sidebar {
+        width: 145px;
+        padding: 20px 8px;
+      }
+
+      .sidebar h2 {
+        font-size: 17px;
+      }
+
+      .sidebar a {
+        font-size: 12px;
+        padding: 12px 8px;
+      }
+
+      .main-content {
+        padding: 25px 15px;
+      }
+
+      .form-card {
+        padding: 20px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="archive-layout">
+
+    <aside class="sidebar">
+      <h2>▱ الأرشيف</h2>
+
+      <a href="dashboard.html">⌂ الرئيسية</a>
+      <a href="add-file.html" class="active">▣ إضافة ملف</a>
+      <a href="files.html">▤ جميع الملفات</a>
+      <a href="settings.html">⚙ الإعدادات</a>
+
+      <a href="#" class="logout" id="logoutBtn">
+        ⇥ تسجيل الخروج
+      </a>
+    </aside>
+
+    <main class="main-content">
+      <h1 class="page-title">إضافة ملف جديد 📄</h1>
+
+      <div class="form-card">
+        <form id="uploadForm">
+
+          <div class="form-group">
+            <label for="fileName">اسم الملف</label>
+            <input
+              type="text"
+              id="fileName"
+              placeholder="مثال: بيانات المتدربين"
+              required
+            >
+          </div>
+
+          <div class="form-group">
+            <label for="fileYear">السنة</label>
+            <select id="fileYear" required>
+              <option value="">اختر السنة</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="fileInput">اختيار الملف</label>
+
+            <div class="upload-area">
+              <div style="font-size: 35px;">📤</div>
+              <p>اضغط لاختيار ملف من جهازك</p>
+
+              <input
+                type="file"
+                id="fileInput"
+                accept=".pdf,.doc,.docx,.xls,.xlsx"
+                required
+              >
+
+              <p>PDF / Word / Excel</p>
+            </div>
+          </div>
+
+          <button type="submit" class="save-btn" id="saveBtn">
+            حفظ الملف
+          </button>
+
+          <p class="message" id="uploadMessage"></p>
+        </form>
+      </div>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+  <script src="supabase-config.js"></script>
+
+  <script>
+    const yearSelect = document.getElementById("fileYear");
+    const currentYear = new Date().getFullYear();
+
+    for (let year = currentYear; year >= 2000; year--) {
+      const option = document.createElement("option");
+      option.value = year;
+      option.textContent = year;
+      yearSelect.appendChild(option);
+    }
+
+    const uploadForm = document.getElementById("uploadForm");
+    const uploadMessage = document.getElementById("uploadMessage");
+    const saveBtn = document.getElementById("saveBtn");
+
+    let currentUser = null;
+
+    async function initializePage() {
+      if (!window.supabaseClient) {
+        window.location.replace("login.html");
+        return;
+      }
+
+      const { data, error } =
+        await window.supabaseClient.auth.getUser();
+
+      if (error || !data.user) {
+        window.location.replace("login.html");
+        return;
+      }
+
+      const { data: profile, error: profileError } =
+        await window.supabaseClient
+          .from("profiles")
+          .select("role")
+          .eq("id", data.user.id)
+          .single();
+
+      if (
+        profileError ||
+        !profile ||
+        !["admin", "employee"].includes(profile.role)
+      ) {
+        await window.supabaseClient.auth.signOut();
+        window.location.replace("login.html");
+        return;
+      }
+
+      currentUser = data.user;
+    }
+
+    initializePage();
+
+    uploadForm.addEventListener("submit", async function (event) {
+      event.preventDefault();
+
+      if (!currentUser) {
+        uploadMessage.style.color = "#b54b4b";
+        uploadMessage.textContent =
+          "يرجى تسجيل الدخول أولًا.";
+        return;
+      }
+
+      const fileName =
+        document.getElementById("fileName").value.trim();
+
+      const fileYear =
+        Number(document.getElementById("fileYear").value);
+
+      const selectedFile =
+        document.getElementById("fileInput").files[0];
+
+      if (!fileName || !fileYear || !selectedFile) {
+        uploadMessage.textContent =
+          "يرجى تعبئة جميع البيانات.";
+        return;
+      }
+
+      uploadMessage.style.color = "#405e55";
+      uploadMessage.textContent = "جاري رفع الملف...";
+
+      saveBtn.disabled = true;
+
+      try {
+        const extension =
+          selectedFile.name.split(".").pop().toLowerCase();
+
+        const allowedExtensions =
+          ["pdf", "doc", "docx", "xls", "xlsx"];
+
+        if (!allowedExtensions.includes(extension)) {
+          throw new Error("نوع الملف غير مسموح.");
+        }
+
+        const uniqueId = crypto.randomUUID();
+
+        const filePath =
+          currentUser.id + "/" + uniqueId + "." + extension;
+
+        const { error: storageError } =
+          await window.supabaseClient.storage
+            .from("archive-files")
+            .upload(filePath, selectedFile, {
+              contentType: selectedFile.type ||
+                "application/octet-stream",
+              upsert: false
+            });
+
+        if (storageError) {
+          throw storageError;
+        }
+
+        const { error: databaseError } =
+          await window.supabaseClient
+            .from("files")
+            .insert({
+              file_name: fileName,
+              file_year: fileYear,
+              file_type: extension.toUpperCase(),
+              file_path: filePath,
+              uploaded_by: currentUser.id
+            });
+
+        if (databaseError) {
+          await window.supabaseClient.storage
+            .from("archive-files")
+            .remove([filePath]);
+
+          throw databaseError;
+        }
+
+        uploadMessage.style.color = "#405e55";
+        uploadMessage.textContent =
+          "تم حفظ الملف بنجاح في الأرشيف!";
+
+        uploadForm.reset();
+
+      } catch (error) {
+        console.error("Upload error:", error);
+
+        uploadMessage.style.color = "#b54b4b";
+        uploadMessage.textContent =
+          "تعذر حفظ الملف: " + error.message;
+
+      } finally {
+        saveBtn.disabled = false;
+      }
+    });
+
+    document.getElementById("logoutBtn")
+      .addEventListener("click", async function (event) {
+        event.preventDefault();
+
+        if (window.supabaseClient) {
+          const { error } =
+            await window.supabaseClient.auth.signOut();
+
+          if (error) {
+            alert("تعذر تسجيل الخروج.");
+            return;
+          }
+        }
+
+        window.location.replace("login.html");
+      });
+  </script>
+</body>
+</html>
